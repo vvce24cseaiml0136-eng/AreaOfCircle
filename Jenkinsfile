@@ -20,31 +20,41 @@ pipeline {
             }
         }
 
+        stage('Check Java and Maven') {
+            steps {
+                echo 'Checking Java and Maven configuration'
+                bat 'echo JAVA_HOME=%JAVA_HOME%'
+                bat 'java -version'
+                bat 'mvn -version'
+            }
+        }
+
         stage('Build') {
             steps {
                 echo 'Building Java project'
-                bat 'mvn clean compile'
+                bat 'mvn -B clean compile'
             }
         }
 
         stage('Test') {
             steps {
                 echo 'Running tests'
-                bat 'mvn test'
+                bat 'mvn -B test'
             }
         }
 
         stage('Package') {
             steps {
                 echo 'Creating JAR file'
-                bat 'mvn package'
+                bat 'mvn -B package -DskipTests'
             }
         }
 
         stage('SonarQube Analysis') {
             steps {
+                echo 'Starting SonarQube analysis'
                 withSonarQubeEnv('SonarQube') {
-                    bat 'mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar'
+                    bat 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar'
                 }
             }
         }
